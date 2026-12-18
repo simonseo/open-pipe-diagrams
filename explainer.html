@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics of Open-Pipe Woodwind Holes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ]
+    });"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #edf1f6;
+      --surface-elevated: #ffffff;
+      --border: #d5dde7;
+      --border-strong: #b9c5d4;
+      --ink: #131820;
+      --ink-soft: #2e3744;
+      --muted: #526071;
+      --accent: #184e8c;
+      --accent-soft: #e6eff9;
+      --crimson: #b02a22;
+      --crimson-soft: #fbece9;
+      --pine: #1b6343;
+      --pine-soft: #e6f3ec;
+      --ochre: #944d10;
+      --ochre-soft: #f9efe3;
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --space-8: 64px;
+      --page-max: 1060px;
+      --prose-max: 680px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+      background: var(--bg);
+      color: var(--ink);
+      scrollbar-color: var(--border-strong) var(--bg);
+    }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 96px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 1.125rem;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Sticky reading navigation */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 248, 251, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 80ms linear;
+    }
+
+    .top-nav-inner {
+      max-width: var(--page-max);
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+    }
+
+    .nav-title {
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar { display: none; }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-weight: 500;
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .nav-links a[aria-current="true"] {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Two-column Tufte / textbook margin grid */
+    main {
+      max-width: var(--page-max);
+      margin: 0 auto;
+      padding: var(--space-8) var(--space-5) 0;
+    }
+
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: minmax(0, var(--prose-max)) minmax(220px, 1fr);
+      column-gap: var(--space-7);
+      align-items: start;
+    }
+
+    .editorial-grid > * {
+      grid-column: 1;
+    }
+
+    .editorial-grid > .margin-note {
+      grid-column: 2;
+      align-self: start;
+    }
+
+    .editorial-grid > .margin-note.span-2 {
+      grid-row: span 2;
+    }
+
+    .editorial-grid > .full-span {
+      grid-column: 1 / -1;
+    }
+
+    /* Document header */
+    .doc-header {
+      margin-bottom: var(--space-5);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 4.2vw, 3rem);
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin: 0;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    /* 3-column editorial contents index (no card boxes) */
+    .contents-index {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-5) var(--space-6);
+      margin: 0 0 var(--space-7);
+      padding: var(--space-5) 0 0;
+      border-top: 1px solid var(--border-strong);
+      font-family: var(--font-sans);
+    }
+
+    .contents-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .contents-level {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .contents-level:hover {
+      color: var(--accent);
+    }
+
+    .contents-level span {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      margin-right: 6px;
+    }
+
+    .contents-subs {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .contents-subs li {
+      margin: 0;
+    }
+
+    .contents-subs a {
+      display: inline-grid;
+      grid-template-columns: 2.2em minmax(0, 1fr);
+      color: var(--ink-soft);
+      text-decoration: none;
+    }
+
+    .contents-subs a:hover {
+      color: var(--accent);
+    }
+
+    .contents-subs .sub-num {
+      color: var(--muted);
+    }
+
+    .contents-subs a:hover .sub-num {
+      color: var(--accent);
+    }
+
+    /* Level sections */
+    section.level-section {
+      padding-top: var(--space-7);
+      margin-top: var(--space-8);
+      border-top: 2px solid var(--ink);
+    }
+
+    section.level-section:first-of-type {
+      margin-top: 0;
+    }
+
+    .level-header {
+      margin-bottom: var(--space-5);
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 2.8vw, 2.1rem);
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-2);
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    .level-lead {
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    h3 {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      font-weight: 500;
+      line-height: 1.26;
+      letter-spacing: -0.015em;
+      margin: var(--space-7) 0 var(--space-3);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 var(--space-4);
+      color: var(--ink-soft);
+    }
+
+    ul, ol {
+      margin: 0 0 var(--space-5);
+      padding-left: 22px;
+      color: var(--ink-soft);
+    }
+
+    li {
+      margin-bottom: var(--space-2);
+    }
+
+    li > ul {
+      margin-top: var(--space-2);
+      margin-bottom: var(--space-1);
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 0.18em;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.84em;
+      color: var(--ink);
+    }
+
+    /* Margin notes (Tufte right column) */
+    .margin-note {
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--muted);
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--border);
+      margin: 0 0 var(--space-5);
+    }
+
+    .margin-note-title {
+      display: block;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .margin-note.warm {
+      border-top-color: var(--ochre);
+    }
+
+    .margin-note.warm .margin-note-title {
+      color: var(--ochre);
+    }
+
+    /* Equations & variable legends (.eq-group > .eq-box + .vars preserved) */
+    .eq-group {
+      margin: var(--space-5) 0 var(--space-6);
+    }
+
+    .eq-box {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: var(--space-4) var(--space-5);
+      color: var(--ink);
+    }
+
+    .eq-math {
+      overflow-x: auto;
+      min-width: 0;
+    }
+
+    .eq-num {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .eq-group .eq-box + .vars {
+      margin-top: -1px;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+
+    .eq-group:has(.vars) .eq-box {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .vars {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: var(--space-3) var(--space-5);
+      font-family: var(--font-sans);
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    .vars-label {
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+      margin-bottom: var(--space-1);
+    }
+
+    .vars ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .vars li {
+      margin-bottom: var(--space-1);
+    }
+
+    .vars li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Unboxed editorial worked examples (hairline top/bottom, no card clutter) */
+    .worked {
+      border-top: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border);
+      padding: var(--space-4) 0;
+      margin: var(--space-5) 0 var(--space-6);
+    }
+
+    .worked-title {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0 0 var(--space-2);
+    }
+
+    .worked p:last-child,
+    .worked ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .worked .katex-display {
+      overflow-x: auto;
+      padding: 4px 0;
+      margin: var(--space-3) 0;
+    }
+
+    /* Full-width figures (unboxed, hairline framed) */
+    figure.diagram-wide {
+      margin: var(--space-6) 0 var(--space-7);
+      padding: var(--space-5) 0 var(--space-4);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .diagram-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    figure.diagram-wide svg {
+      display: block;
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+      font-family: var(--font-sans);
+    }
+
+    .diagram-caption {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--muted);
+      margin-top: var(--space-3);
+    }
+
+    /* Full-width data table */
+    .table-wrap {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: var(--space-3) var(--space-4);
+      margin: var(--space-5) 0 var(--space-7);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      line-height: 1.48;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background: var(--surface);
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      font-size: 0.8rem;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    td.col-note {
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: rgba(24, 78, 140, 0.03);
+    }
+
+    tr.mode2 {
+      background: var(--pine-soft);
+    }
+
+    tr.mode2:hover {
+      background: #dcece2;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill.n1 { background: var(--accent-soft); color: var(--accent); }
+    .pill.n2 { background: #d4e8dc; color: var(--pine); }
+    .pill.fork { background: var(--ochre-soft); color: var(--ochre); }
+
+    .fingering {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .katex { font-size: 1.02em; }
+
+    /* Responsive collapse to single column */
+    @media (max-width: 960px) {
+      .editorial-grid {
+        grid-template-columns: minmax(0, 1fr);
+        column-gap: 0;
+      }
+
+      .editorial-grid > .margin-note,
+      .editorial-grid > .margin-note.span-2 {
+        grid-column: 1;
+        grid-row: auto;
+        margin-top: 0;
+        padding: var(--space-3) var(--space-4);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+
+      .editorial-grid > .margin-note.warm {
+        background: var(--ochre-soft);
+        border-color: #e4d0b8;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .top-nav-inner {
+        padding: 10px 16px;
+      }
+
+      .nav-title {
+        display: none;
+      }
+
+      main {
+        padding: var(--space-6) var(--space-4) 0;
+      }
+
+      body {
+        font-size: 1.05rem;
+      }
+
+      .contents-index {
+        grid-template-columns: 1fr;
+        gap: var(--space-5);
+      }
+
+      .eq-box, .vars {
+        padding-left: var(--space-4);
+        padding-right: var(--space-4);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .progress-bar { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="top-nav-inner">
+      <a class="nav-title" href="#top">Open-Pipe Woodwind Holes</a>
+      <nav class="nav-links" aria-label="Explanation levels">
+        <a href="#level-1" data-section="level-1">Level 1 · High School</a>
+        <a href="#level-2" data-section="level-2">Level 2 · AP / Intro</a>
+        <a href="#level-3" data-section="level-3">Level 3 · College</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="editorial-grid">
+      <header class="doc-header full-span">
+        <h1>Physics of open-pipe woodwind holes</h1>
+      </header>
+
+      <nav class="contents-index full-span" aria-label="Table of contents">
+        <div class="contents-col">
+          <a class="contents-level" href="#level-1"><span>1</span> High School</a>
+          <ol class="contents-subs">
+            <li><a href="#s1-1"><span class="sub-num">1.1</span><span>Standing waves</span></a></li>
+            <li><a href="#s1-2"><span class="sub-num">1.2</span><span>End corrections</span></a></li>
+            <li><a href="#s1-3"><span class="sub-num">1.3</span><span>Side holes</span></a></li>
+            <li><a href="#s1-4"><span class="sub-num">1.4</span><span>Octave pinching</span></a></li>
+            <li><a href="#s1-5"><span class="sub-num">1.5</span><span>Recorder chart</span></a></li>
+          </ol>
+        </div>
+        <div class="contents-col">
+          <a class="contents-level" href="#level-2"><span>2</span> AP / Intro Physics</a>
+          <ol class="contents-subs">
+            <li><a href="#s2-1"><span class="sub-num">2.1</span><span>$F=ma$ inertance</span></a></li>
+            <li><a href="#s2-2"><span class="sub-num">2.2</span><span>Parallel exits</span></a></li>
+            <li><a href="#s2-3"><span class="sub-num">2.3</span><span>Pressure vs. velocity</span></a></li>
+            <li><a href="#s2-4"><span class="sub-num">2.4</span><span>Lattice cutoff $f_c$</span></a></li>
+          </ol>
+        </div>
+        <div class="contents-col">
+          <a class="contents-level" href="#level-3"><span>3</span> College Acoustics</a>
+          <ol class="contents-subs">
+            <li><a href="#s3-1"><span class="sub-num">3.1</span><span>1D wave PDE</span></a></li>
+            <li><a href="#s3-2"><span class="sub-num">3.2</span><span>Complex impedance &amp; reeds</span></a></li>
+            <li><a href="#s3-3"><span class="sub-num">3.3</span><span>Tone &amp; register holes</span></a></li>
+            <li><a href="#s3-4"><span class="sub-num">3.4</span><span>Conical bores</span></a></li>
+            <li><a href="#s3-5"><span class="sub-num">3.5</span><span>Mouthpiece, bell &amp; cutoff</span></a></li>
+          </ol>
+        </div>
+      </nav>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- LEVEL 1: HIGH SCHOOL                                                -->
+    <!-- =================================================================== -->
+    <section id="level-1" class="level-section">
+      <div class="editorial-grid">
+        <div class="level-header full-span">
+          <h2>Level 1: standing waves, air plugs, and the soprano recorder chart</h2>
+        </div>
+
+        <h3 id="s1-1">1.1 Sound waves and standing waves in an open pipe</h3>
+        <p>
+          Sound is a ripple of air compressing (higher pressure than room air) and expanding (lower pressure than room air). That ripple travels through room-temperature air at a fixed speed:
+        </p>
+
+        <aside class="margin-note span-2">
+          <span class="margin-note-title">Temperature &amp; pitch</span>
+          Because $\lambda$ is locked by pipe geometry, warming the air raises $c$ and therefore raises $f$ (the pipe goes sharp).
+        </aside>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$c = 343\text{ m/s} = 34{,}300\text{ cm/s}, \qquad c = f \lambda \;\Longleftrightarrow\; f = \frac{c}{\lambda}$$</div>
+            <span class="eq-num">(1)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$c$ = speed of sound in air at $20^\circ\text{C}$ ($34{,}300\text{ cm/s}$).</li>
+              <li>$f$ = frequency (pitch), in Hertz ($\text{Hz}$ = wiggles per second). Higher $f$ = higher pitch.</li>
+              <li>$\lambda$ = wavelength (physical distance from one pressure peak to the next), in $\text{cm}$. Shorter $\lambda$ = higher pitch.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          Like shaking a jump rope, only wave shapes that fit neatly between the two ends bounce back and forth in sync (standing waves). In a pipe open at both ends (flute, tin whistle, recorder), normal room air sits right outside both ends. Air at an open end can rush in or out freely, so pressure cannot pile up there: the excess pressure $p$ stays at zero at both ends (a pressure node).
+        </p>
+        <p>
+          Any standing wave in an ideal open pipe of length $L$ must fit a whole number $n$ of half-wave arches ($1$ arch, $2$ arches, $3$ arches, ...):
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$L = n \cdot \frac{\lambda}{2} \;\Longrightarrow\; \lambda = \frac{2 L}{n} \;\Longrightarrow\; f_n = \frac{c}{\lambda} = \frac{n c}{2 L}$$</div>
+            <span class="eq-num">(2)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$L$ = length of an ideal open pipe, in $\text{cm}$.</li>
+              <li>$n$ = a whole number ($1, 2, 3, \dots$) counting how many half-wave arches fit inside the pipe.</li>
+              <li>$f_n$ = resonant frequency of the $n$-arch standing wave, in $\text{Hz}$. Notice $f_2 = 2 f_1$ (twice the frequency = one octave higher).</li>
+            </ul>
+          </div>
+        </div>
+
+        <figure class="diagram-wide full-span">
+          <div class="diagram-scroll">
+            <svg viewBox="0 0 840 338" role="img" aria-labelledby="svg-waves-title" xmlns="http://www.w3.org/2000/svg">
+              <title id="svg-waves-title">Longitudinal air-particle density inside an open pipe aligned with graphs of excess pressure p(x) for n=1 and n=2</title>
+              <defs>
+                <linearGradient id="p-grad-n1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#e8edf3"/>
+                  <stop offset="50%" stop-color="#f5c6c2"/>
+                  <stop offset="100%" stop-color="#e8edf3"/>
+                </linearGradient>
+                <linearGradient id="p-grad-n2" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#e8edf3"/>
+                  <stop offset="25%" stop-color="#f5c6c2"/>
+                  <stop offset="50%" stop-color="#e8edf3"/>
+                  <stop offset="75%" stop-color="#d2e4f7"/>
+                  <stop offset="100%" stop-color="#e8edf3"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Column x-markers -->
+              <text x="180" y="14" text-anchor="middle" font-size="11" fill="#526071">open end (x = 0)</text>
+              <text x="400" y="14" text-anchor="middle" font-size="11" fill="#526071">middle (L/2)</text>
+              <text x="620" y="14" text-anchor="middle" font-size="11" fill="#526071">open end (x = L)</text>
+              <line x1="400" y1="20" x2="400" y2="326" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4"/>
+
+              <!-- ==================== MODE n = 1 ==================== -->
+              <text x="10" y="42" font-size="13" font-weight="600" fill="#131820">Mode n = 1</text>
+              <text x="10" y="59" font-size="11.5" fill="#526071">L = λ/2,  f₁ = c / 2L</text>
+              <text x="10" y="114" font-size="11" fill="#526071">Graph of excess</text>
+              <text x="10" y="128" font-size="11" fill="#526071">pressure p(x)</text>
+
+              <!-- n=1 physical pipe + longitudinal air particles -->
+              <rect x="180" y="26" width="440" height="36" fill="url(#p-grad-n1)"/>
+              <line x1="180" y1="26" x2="620" y2="26" stroke="#1e293b" stroke-width="2.2"/>
+              <line x1="180" y1="62" x2="620" y2="62" stroke="#1e293b" stroke-width="2.2"/>
+              <g fill="#1e293b" opacity="0.75"><circle cx="196.1" cy="35.0" r="2.0"/><circle cx="210.8" cy="35.0" r="2.0"/><circle cx="225.1" cy="35.0" r="2.0"/><circle cx="238.8" cy="35.0" r="2.0"/><circle cx="252.1" cy="35.0" r="2.0"/><circle cx="264.8" cy="35.0" r="2.0"/><circle cx="277.1" cy="35.0" r="2.0"/><circle cx="288.9" cy="35.0" r="2.0"/><circle cx="300.2" cy="35.0" r="2.0"/><circle cx="311.1" cy="35.0" r="2.0"/><circle cx="321.7" cy="35.0" r="2.0"/><circle cx="331.8" cy="35.0" r="2.0"/><circle cx="341.6" cy="35.0" r="2.0"/><circle cx="351.1" cy="35.0" r="2.0"/><circle cx="360.4" cy="35.0" r="2.0"/><circle cx="369.4" cy="35.0" r="2.0"/><circle cx="378.3" cy="35.0" r="2.0"/><circle cx="387.0" cy="35.0" r="2.0"/><circle cx="395.7" cy="35.0" r="2.0"/><circle cx="404.3" cy="35.0" r="2.0"/><circle cx="413.0" cy="35.0" r="2.0"/><circle cx="421.7" cy="35.0" r="2.0"/><circle cx="430.6" cy="35.0" r="2.0"/><circle cx="439.6" cy="35.0" r="2.0"/><circle cx="448.9" cy="35.0" r="2.0"/><circle cx="458.4" cy="35.0" r="2.0"/><circle cx="468.2" cy="35.0" r="2.0"/><circle cx="478.3" cy="35.0" r="2.0"/><circle cx="488.9" cy="35.0" r="2.0"/><circle cx="499.8" cy="35.0" r="2.0"/><circle cx="511.1" cy="35.0" r="2.0"/><circle cx="522.9" cy="35.0" r="2.0"/><circle cx="535.2" cy="35.0" r="2.0"/><circle cx="547.9" cy="35.0" r="2.0"/><circle cx="561.2" cy="35.0" r="2.0"/><circle cx="574.9" cy="35.0" r="2.0"/><circle cx="589.2" cy="35.0" r="2.0"/><circle cx="603.9" cy="35.0" r="2.0"/><circle cx="188.5" cy="44.0" r="2.0"/><circle cx="203.5" cy="44.0" r="2.0"/><circle cx="218.0" cy="44.0" r="2.0"/><circle cx="232.0" cy="44.0" r="2.0"/><circle cx="245.5" cy="44.0" r="2.0"/><circle cx="258.5" cy="44.0" r="2.0"/><circle cx="271.0" cy="44.0" r="2.0"/><circle cx="283.0" cy="44.0" r="2.0"/><circle cx="294.6" cy="44.0" r="2.0"/><circle cx="305.7" cy="44.0" r="2.0"/><circle cx="316.4" cy="44.0" r="2.0"/><circle cx="326.8" cy="44.0" r="2.0"/><circle cx="336.7" cy="44.0" r="2.0"/><circle cx="346.4" cy="44.0" r="2.0"/><circle cx="355.8" cy="44.0" r="2.0"/><circle cx="364.9" cy="44.0" r="2.0"/><circle cx="373.8" cy="44.0" r="2.0"/><circle cx="382.6" cy="44.0" r="2.0"/><circle cx="391.3" cy="44.0" r="2.0"/><circle cx="400.0" cy="44.0" r="2.0"/><circle cx="408.7" cy="44.0" r="2.0"/><circle cx="417.4" cy="44.0" r="2.0"/><circle cx="426.2" cy="44.0" r="2.0"/><circle cx="435.1" cy="44.0" r="2.0"/><circle cx="444.2" cy="44.0" r="2.0"/><circle cx="453.6" cy="44.0" r="2.0"/><circle cx="463.3" cy="44.0" r="2.0"/><circle cx="473.2" cy="44.0" r="2.0"/><circle cx="483.6" cy="44.0" r="2.0"/><circle cx="494.3" cy="44.0" r="2.0"/><circle cx="505.4" cy="44.0" r="2.0"/><circle cx="517.0" cy="44.0" r="2.0"/><circle cx="529.0" cy="44.0" r="2.0"/><circle cx="541.5" cy="44.0" r="2.0"/><circle cx="554.5" cy="44.0" r="2.0"/><circle cx="568.0" cy="44.0" r="2.0"/><circle cx="582.0" cy="44.0" r="2.0"/><circle cx="596.5" cy="44.0" r="2.0"/><circle cx="611.5" cy="44.0" r="2.0"/><circle cx="196.1" cy="53.0" r="2.0"/><circle cx="210.8" cy="53.0" r="2.0"/><circle cx="225.1" cy="53.0" r="2.0"/><circle cx="238.8" cy="53.0" r="2.0"/><circle cx="252.1" cy="53.0" r="2.0"/><circle cx="264.8" cy="53.0" r="2.0"/><circle cx="277.1" cy="53.0" r="2.0"/><circle cx="288.9" cy="53.0" r="2.0"/><circle cx="300.2" cy="53.0" r="2.0"/><circle cx="311.1" cy="53.0" r="2.0"/><circle cx="321.7" cy="53.0" r="2.0"/><circle cx="331.8" cy="53.0" r="2.0"/><circle cx="341.6" cy="53.0" r="2.0"/><circle cx="351.1" cy="53.0" r="2.0"/><circle cx="360.4" cy="53.0" r="2.0"/><circle cx="369.4" cy="53.0" r="2.0"/><circle cx="378.3" cy="53.0" r="2.0"/><circle cx="387.0" cy="53.0" r="2.0"/><circle cx="395.7" cy="53.0" r="2.0"/><circle cx="404.3" cy="53.0" r="2.0"/><circle cx="413.0" cy="53.0" r="2.0"/><circle cx="421.7" cy="53.0" r="2.0"/><circle cx="430.6" cy="53.0" r="2.0"/><circle cx="439.6" cy="53.0" r="2.0"/><circle cx="448.9" cy="53.0" r="2.0"/><circle cx="458.4" cy="53.0" r="2.0"/><circle cx="468.2" cy="53.0" r="2.0"/><circle cx="478.3" cy="53.0" r="2.0"/><circle cx="488.9" cy="53.0" r="2.0"/><circle cx="499.8" cy="53.0" r="2.0"/><circle cx="511.1" cy="53.0" r="2.0"/><circle cx="522.9" cy="53.0" r="2.0"/><circle cx="535.2" cy="53.0" r="2.0"/><circle cx="547.9" cy="53.0" r="2.0"/><circle cx="561.2" cy="53.0" r="2.0"/><circle cx="574.9" cy="53.0" r="2.0"/><circle cx="589.2" cy="53.0" r="2.0"/><circle cx="603.9" cy="53.0" r="2.0"/></g>
+              <text x="640" y="41" font-size="11.5" fill="#131820" font-weight="600">Actual air inside pipe</text>
+              <text x="640" y="57" font-size="11" fill="#526071">Particles crowd into L/2 (high p)</text>
+
+              <!-- n=1 pressure graph (separate axes below pipe) -->
+              <line x1="180" y1="84" x2="180" y2="152" stroke="#526071" stroke-width="1.2"/>
+              <line x1="180" y1="118" x2="620" y2="118" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+              <text x="172" y="92" text-anchor="end" font-size="10.5" fill="#526071">+</text>
+              <text x="172" y="121" text-anchor="end" font-size="10.5" fill="#526071">0</text>
+              <text x="172" y="150" text-anchor="end" font-size="10.5" fill="#526071">−</text>
+              <path d="M 180 118 Q 400 62 620 118" fill="none" stroke="#b02a22" stroke-width="2.4"/>
+              <path d="M 180 118 Q 400 174 620 118" fill="none" stroke="#b02a22" stroke-width="1.4" stroke-dasharray="5,4" opacity="0.55"/>
+              <text x="640" y="114" font-size="11.5" fill="#b02a22" font-weight="600">L/2: pressure antinode</text>
+              <text x="640" y="130" font-size="11" fill="#526071">Swings from max + to max −</text>
+
+              <!-- Separator -->
+              <line x1="10" y1="174" x2="830" y2="174" stroke="#d5dde7" stroke-width="1"/>
+
+              <!-- ==================== MODE n = 2 ==================== -->
+              <text x="10" y="214" font-size="13" font-weight="600" fill="#131820">Mode n = 2</text>
+              <text x="10" y="231" font-size="11.5" fill="#526071">L = λ,  f₂ = 2 f₁</text>
+              <text x="10" y="286" font-size="11" fill="#526071">Graph of excess</text>
+              <text x="10" y="300" font-size="11" fill="#526071">pressure p(x)</text>
+
+              <!-- n=2 physical pipe + longitudinal air particles -->
+              <rect x="180" y="198" width="440" height="36" fill="url(#p-grad-n2)"/>
+              <line x1="180" y1="198" x2="620" y2="198" stroke="#1e293b" stroke-width="2.2"/>
+              <line x1="180" y1="234" x2="620" y2="234" stroke="#1e293b" stroke-width="2.2"/>
+              <g fill="#1e293b" opacity="0.75"><circle cx="191.9" cy="207.0" r="2.0"/><circle cx="207.0" cy="207.0" r="2.0"/><circle cx="220.7" cy="207.0" r="2.0"/><circle cx="233.2" cy="207.0" r="2.0"/><circle cx="244.4" cy="207.0" r="2.0"/><circle cx="254.4" cy="207.0" r="2.0"/><circle cx="263.4" cy="207.0" r="2.0"/><circle cx="271.7" cy="207.0" r="2.0"/><circle cx="279.2" cy="207.0" r="2.0"/><circle cx="286.5" cy="207.0" r="2.0"/><circle cx="293.5" cy="207.0" r="2.0"/><circle cx="300.8" cy="207.0" r="2.0"/><circle cx="308.3" cy="207.0" r="2.0"/><circle cx="316.6" cy="207.0" r="2.0"/><circle cx="325.6" cy="207.0" r="2.0"/><circle cx="335.6" cy="207.0" r="2.0"/><circle cx="346.8" cy="207.0" r="2.0"/><circle cx="359.3" cy="207.0" r="2.0"/><circle cx="373.0" cy="207.0" r="2.0"/><circle cx="388.1" cy="207.0" r="2.0"/><circle cx="404.4" cy="207.0" r="2.0"/><circle cx="421.8" cy="207.0" r="2.0"/><circle cx="440.3" cy="207.0" r="2.0"/><circle cx="459.6" cy="207.0" r="2.0"/><circle cx="479.5" cy="207.0" r="2.0"/><circle cx="499.8" cy="207.0" r="2.0"/><circle cx="520.2" cy="207.0" r="2.0"/><circle cx="540.5" cy="207.0" r="2.0"/><circle cx="560.4" cy="207.0" r="2.0"/><circle cx="579.7" cy="207.0" r="2.0"/><circle cx="598.2" cy="207.0" r="2.0"/><circle cx="199.6" cy="216.0" r="2.0"/><circle cx="214.0" cy="216.0" r="2.0"/><circle cx="227.1" cy="216.0" r="2.0"/><circle cx="238.9" cy="216.0" r="2.0"/><circle cx="249.5" cy="216.0" r="2.0"/><circle cx="259.0" cy="216.0" r="2.0"/><circle cx="267.6" cy="216.0" r="2.0"/><circle cx="275.5" cy="216.0" r="2.0"/><circle cx="282.9" cy="216.0" r="2.0"/><circle cx="290.0" cy="216.0" r="2.0"/><circle cx="297.1" cy="216.0" r="2.0"/><circle cx="304.5" cy="216.0" r="2.0"/><circle cx="312.4" cy="216.0" r="2.0"/><circle cx="321.0" cy="216.0" r="2.0"/><circle cx="330.5" cy="216.0" r="2.0"/><circle cx="341.1" cy="216.0" r="2.0"/><circle cx="352.9" cy="216.0" r="2.0"/><circle cx="366.0" cy="216.0" r="2.0"/><circle cx="380.4" cy="216.0" r="2.0"/><circle cx="396.1" cy="216.0" r="2.0"/><circle cx="413.0" cy="216.0" r="2.0"/><circle cx="431.0" cy="216.0" r="2.0"/><circle cx="449.9" cy="216.0" r="2.0"/><circle cx="469.5" cy="216.0" r="2.0"/><circle cx="489.6" cy="216.0" r="2.0"/><circle cx="510.0" cy="216.0" r="2.0"/><circle cx="530.4" cy="216.0" r="2.0"/><circle cx="550.5" cy="216.0" r="2.0"/><circle cx="570.1" cy="216.0" r="2.0"/><circle cx="589.0" cy="216.0" r="2.0"/><circle cx="607.0" cy="216.0" r="2.0"/><circle cx="191.9" cy="225.0" r="2.0"/><circle cx="207.0" cy="225.0" r="2.0"/><circle cx="220.7" cy="225.0" r="2.0"/><circle cx="233.2" cy="225.0" r="2.0"/><circle cx="244.4" cy="225.0" r="2.0"/><circle cx="254.4" cy="225.0" r="2.0"/><circle cx="263.4" cy="225.0" r="2.0"/><circle cx="271.7" cy="225.0" r="2.0"/><circle cx="279.2" cy="225.0" r="2.0"/><circle cx="286.5" cy="225.0" r="2.0"/><circle cx="293.5" cy="225.0" r="2.0"/><circle cx="300.8" cy="225.0" r="2.0"/><circle cx="308.3" cy="225.0" r="2.0"/><circle cx="316.6" cy="225.0" r="2.0"/><circle cx="325.6" cy="225.0" r="2.0"/><circle cx="335.6" cy="225.0" r="2.0"/><circle cx="346.8" cy="225.0" r="2.0"/><circle cx="359.3" cy="225.0" r="2.0"/><circle cx="373.0" cy="225.0" r="2.0"/><circle cx="388.1" cy="225.0" r="2.0"/><circle cx="404.4" cy="225.0" r="2.0"/><circle cx="421.8" cy="225.0" r="2.0"/><circle cx="440.3" cy="225.0" r="2.0"/><circle cx="459.6" cy="225.0" r="2.0"/><circle cx="479.5" cy="225.0" r="2.0"/><circle cx="499.8" cy="225.0" r="2.0"/><circle cx="520.2" cy="225.0" r="2.0"/><circle cx="540.5" cy="225.0" r="2.0"/><circle cx="560.4" cy="225.0" r="2.0"/><circle cx="579.7" cy="225.0" r="2.0"/><circle cx="598.2" cy="225.0" r="2.0"/></g>
+              <text x="640" y="213" font-size="11.5" fill="#131820" font-weight="600">Actual air inside pipe</text>
+              <text x="640" y="229" font-size="11" fill="#526071">Dense at L/4, sparse at 3L/4</text>
+
+              <!-- n=2 pressure graph (separate axes below pipe) -->
+              <line x1="180" y1="256" x2="180" y2="324" stroke="#526071" stroke-width="1.2"/>
+              <line x1="180" y1="290" x2="620" y2="290" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+              <text x="172" y="264" text-anchor="end" font-size="10.5" fill="#526071">+</text>
+              <text x="172" y="293" text-anchor="end" font-size="10.5" fill="#526071">0</text>
+              <text x="172" y="322" text-anchor="end" font-size="10.5" fill="#526071">−</text>
+              <path d="M 180 290 Q 290 234 400 290 T 620 290" fill="none" stroke="#184e8c" stroke-width="2.4"/>
+              <path d="M 180 290 Q 290 346 400 290 T 620 290" fill="none" stroke="#184e8c" stroke-width="1.4" stroke-dasharray="5,4" opacity="0.55"/>
+              <circle cx="400" cy="290" r="4.5" fill="#1b6343"/>
+              <text x="640" y="286" font-size="11.5" fill="#1b6343" font-weight="600">L/2: pressure node</text>
+              <text x="640" y="302" font-size="11" fill="#526071">Normal density, p = 0 always</text>
+            </svg>
+          </div>
+          <figcaption class="diagram-caption">Figure 1. Sound in a pipe is a longitudinal wave: air particles bunch together and spread apart along the pipe axis (top strip of each mode, amplitude exaggerated for clarity). The sine curves directly underneath are graphs of excess pressure $p(x)$ plotted against position $x$ (solid = this snapshot; dashed = half a cycle later), not the physical shape of the air.</figcaption>
+        </figure>
+
+        <h3 id="s1-2">1.2 End corrections ($\Delta L$)</h3>
+        <p>
+          Oscillating air does not stop at the physical rim of a pipe; a small puff of air outside each open end moves back and forth too. That extra moving air makes the pipe behave longer than its ruler length $L_{\text{phys}}$:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$L_{\text{eff}} = L_{\text{phys}} + \Delta L_{\text{mouth}} + \Delta L_{\text{end}}, \qquad \Delta L_{\text{end}} \approx 0.61\,a, \qquad f_n = \frac{n c}{2 L_{\text{eff}}}$$</div>
+            <span class="eq-num">(3)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$L_{\text{phys}}$ = physical ruler length from the open blowing window ($x = 0$) to the open bottom end, in $\text{cm}$.</li>
+              <li>$a$ = inner radius of the cylindrical pipe (half its inside width), in $\text{cm}$.</li>
+              <li>$\Delta L_{\text{end}} \approx 0.61\,a$ = extra acoustic length from the air puff outside the open bottom end.</li>
+              <li>$\Delta L_{\text{mouth}}$ = extra acoustic length at the blowing window ($\approx 3.0\text{ cm}$ on a soprano recorder). Even though the window is the open top end ($x = 0$), its cutout area is nearly $4\times$ smaller than the pipe's cross-section, creating an air bottleneck that acts like $3\text{ cm}$ of extra pipe (derived in Section 2.1).</li>
+              <li>$L_{\text{eff}}$ = total effective acoustic length the sound wave feels, in $\text{cm}$.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="worked">
+          <div class="worked-title">Worked example: soprano recorder (all holes closed)</div>
+          <p>With $L_{\text{phys}} = 29.4\text{ cm}$, $a = 0.70\text{ cm}$, and $\Delta L_{\text{mouth}} = 3.0\text{ cm}$:</p>
+          $$\Delta L_{\text{end}} = 0.61(0.70) = 0.43\text{ cm}, \quad L_{\text{eff}} = 29.4 + 3.0 + 0.43 = 32.83\text{ cm}, \quad f_1 = \frac{34{,}300}{2(32.83)} = \mathbf{522.4\text{ Hz}}$$
+        </div>
+
+        <h3 id="s1-3">1.3 Side holes and parallel exits ($\Delta L_{\text{hole}}$)</h3>
+        <p>
+          A side hole of radius $b$ in a wall of thickness $t$ acts like a short narrow tube of effective length $t_e \approx t + 1.5\,b$, which is as hard to push air through as a piece of main pipe of length $Z_h = (a/b)^2 t_e$. At an open hole, air splits between two parallel exits: out the side hole ($Z_h$) or down the remaining pipe ($l_d$).
+        </p>
+
+        <aside class="margin-note warm span-2">
+          <span class="margin-note-title">Narrow-doorway analogy</span>
+          Imagine a wide hallway full of people running outside. A garage door in the side wall lets everyone out at once; a narrow side door causes a bottleneck, so part of the crowd spills further down the hallway. Air has mass, so squeezing it out a narrow side hole causes the wave to leak past the hole.
+        </aside>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$t_e = t + 1.5\,b, \qquad Z_h = \left(\frac{a}{b}\right)^2 t_e, \qquad \Delta L_{\text{hole}} = \frac{Z_h \, l_d}{Z_h + l_d}$$</div>
+            <span class="eq-num">(4)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$b$ = radius of the side hole ($\text{cm}$).</li>
+              <li>$t$ = wall thickness ($\text{cm}$).</li>
+              <li>$t_e$ = effective air-plug length inside the hole ($\text{cm}$).</li>
+              <li>$Z_h$ = the hole's equivalent pipe length ($\text{cm}$): how many cm of main pipe are as hard to push air through as this side hole.</li>
+              <li>$l_d$ = remaining downstream distance from this open hole to the next open exit below it ($\text{cm}$).</li>
+              <li>$\Delta L_{\text{hole}}$ = how far the standing wave leaks past the open hole before hitting $p = 0$ ($\text{cm}$), giving $L_{\text{eff}} = \Delta L_{\text{mouth}} + x_{\text{hole}} + \Delta L_{\text{hole}}$ (where $x_{\text{hole}}$ is the ruler distance from $x = 0$ to the hole).</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 id="s1-4">1.4 Pinching one hole doubles the pitch ($n = 1 \to 2$)</h3>
+        <p>
+          Halfway along the vibrating air column ($L_{\text{eff}}/2$) sits the ruler position $x_{\text{node}} = L_{\text{eff}}/2 - \Delta L_{\text{mouth}}$. There, mode $n=1$ has its maximum pressure while mode $n=2$ has zero pressure. Pinching a hole there to a tiny slit ($b \ll a$) makes $Z_h$ large. The slit is too small to shorten the pipe, but it vents the $n=1$ pressure peak while leaving $n=2$ untouched at $f_2 = 2 f_1$.
+        </p>
+
+        <h3 id="s1-5">1.5 All 8 columns of the soprano recorder chart</h3>
+        <figure class="diagram-wide full-span">
+          <div class="diagram-scroll">
+            <svg viewBox="0 0 860 152" role="img" aria-labelledby="svg-recorder-title" xmlns="http://www.w3.org/2000/svg">
+              <title id="svg-recorder-title">Scaled hole positions along a soprano recorder pipe</title>
+              <rect x="40" y="54" width="75" height="44" fill="#f9efe3" />
+              <line x1="40" y1="54" x2="115" y2="54" stroke="#944d10" stroke-width="1.8" stroke-dasharray="5,4"/>
+              <line x1="40" y1="98" x2="115" y2="98" stroke="#944d10" stroke-width="1.8" stroke-dasharray="5,4"/>
+              <text x="77" y="118" text-anchor="middle" font-size="11" fill="#944d10" font-weight="500">ΔL mouth = 3.0 cm</text>
+
+              <rect x="115" y="54" width="705.6" height="44" fill="#e8edf3"/>
+              <line x1="115" y1="54" x2="820.6" y2="54" stroke="#1e293b" stroke-width="2.2"/>
+              <line x1="115" y1="98" x2="820.6" y2="98" stroke="#1e293b" stroke-width="2.2"/>
+
+              <rect x="820.6" y="54" width="10.3" height="44" fill="#f9efe3"/>
+              <line x1="820.6" y1="54" x2="831" y2="54" stroke="#944d10" stroke-width="1.8" stroke-dasharray="3,3"/>
+              <line x1="820.6" y1="98" x2="831" y2="98" stroke="#944d10" stroke-width="1.8" stroke-dasharray="3,3"/>
+
+              <line x1="467.8" y1="24" x2="467.8" y2="120" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4"/>
+              <text x="467.8" y="16" text-anchor="middle" font-size="11" fill="#526071">ruler middle = 14.7 cm</text>
+
+              <g fill="#e6eff9" stroke="#184e8c" stroke-width="2">
+                <circle cx="388.6" cy="54" r="6"/><circle cx="422.2" cy="54" r="6"/><circle cx="472.6" cy="54" r="6"/>
+                <circle cx="527.8" cy="54" r="6"/><circle cx="563.8" cy="54" r="6"/><circle cx="626.2" cy="54" r="6"/>
+                <circle cx="700.6" cy="54" r="6"/>
+              </g>
+              <g font-size="11" fill="#184e8c" text-anchor="middle" font-weight="600">
+                <text x="388.6" y="40">1 (11.4)</text><text x="427.0" y="27">2 (12.8)</text><text x="478.0" y="40">3 (14.9)</text>
+                <text x="527.8" y="27">4 (17.2)</text><text x="568.0" y="40">5 (18.7)</text><text x="626.2" y="27">6 (21.3)</text>
+                <text x="700.6" y="40">7 (24.4)</text>
+              </g>
+
+              <circle cx="355" cy="98" r="5.5" fill="#fbece9" stroke="#b02a22" stroke-width="2"/>
+              <text x="355" y="118" text-anchor="middle" font-size="11" fill="#b02a22" font-weight="600">T (10.0 cm, back)</text>
+              <text x="115" y="40" text-anchor="middle" font-size="11" fill="#1e293b">0 cm (window)</text>
+              <text x="820.6" y="40" text-anchor="middle" font-size="11" fill="#1e293b">29.4 cm</text>
+            </svg>
+          </div>
+          <figcaption class="diagram-caption">Figure 2. Scaled ruler positions (cm) of all holes on our soprano recorder measured from the blowing window ($x=0$).</figcaption>
+        </figure>
+
+        <div class="table-wrap full-span">
+          <table>
+            <thead>
+              <tr>
+                <th>Col</th><th>Fingering<br/><code>T | 123 | 4567</code></th><th class="num">$f$ (Hz)</th><th>$n$</th><th class="num">$\lambda$ (cm)</th><th class="num">$L_{\text{eff}}$ (cm)</th><th class="num">$x_{\text{node}}$ (cm)</th><th>Mechanism</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="col-note">1 (G5)</td><td class="fingering">● | ●●● | ○○○○</td><td class="num"><strong>784.0</strong></td><td><span class="pill n1">n = 1</span></td><td class="num">43.8</td><td class="num"><strong>21.9</strong></td><td class="num">—</td><td>First open hole <code>4</code> ($17.2$) + $1.7$ leakage + $3.0$ mouth = $21.9\text{ cm}$.</td></tr>
+              <tr><td class="col-note">2 (A5)</td><td class="fingering">● | ●●○ | ○○○○</td><td class="num"><strong>880.0</strong></td><td><span class="pill n1">n = 1</span></td><td class="num">39.0</td><td class="num"><strong>19.5</strong></td><td class="num">—</td><td>Open hole <code>3</code> ($14.9$) shortens $L_{\text{eff}}$ by $11\% \Rightarrow f$ rises $12.2\%$.</td></tr>
+              <tr><td class="col-note">3 (B5)</td><td class="fingering">● | ●○○ | ○○○○</td><td class="num"><strong>987.8</strong></td><td><span class="pill n1">n = 1</span></td><td class="num">34.7</td><td class="num"><strong>17.4</strong></td><td class="num">—</td><td>Open hole <code>2</code> ($12.8$) shortens $L_{\text{eff}}$ to $17.4\text{ cm}$.</td></tr>
+              <tr><td class="col-note">4 (C6)</td><td class="fingering">● | ○●○ | ○○○○</td><td class="num"><strong>1046.5</strong></td><td><span class="pill fork">n = 1</span></td><td class="num">32.8</td><td class="num"><strong>16.4</strong></td><td class="num">—</td><td>Closing hole <code>2</code> below open hole <code>1</code> lengthens $l_d$, raising $\Delta L_{\text{hole}}$ from $1.3$ to $2.0\text{ cm}$ and pulling $f$ down from $\sim 1090$ to $1046.5\text{ Hz}$.</td></tr>
+              <tr><td class="col-note">5 (D6)</td><td class="fingering">○ | ○●○ | ○○○○</td><td class="num"><strong>1174.7</strong></td><td><span class="pill n1">n = 1</span></td><td class="num">29.2</td><td class="num"><strong>14.6</strong></td><td class="num">—</td><td>Still $n=1$: wide-open <code>T</code> ($10.0$) acts as the topmost open exit.</td></tr>
+              <tr class="mode2"><td class="col-note">6 (E6)</td><td class="fingering">◐ | ●●● | ●●○○</td><td class="num"><strong>1318.5</strong></td><td><span class="pill n2">n = 2</span></td><td class="num">26.0</td><td class="num"><strong>26.0</strong></td><td class="num"><strong>10.0</strong></td><td>Re-close <code>1–5</code> ($L_{\text{eff}}=26.0$). Pinched <code>T</code> sits right on $x_{\text{node}} = 26.0/2 - 3.0 = 10.0\text{ cm}$, killing $n=1$ ($659\text{ Hz}$).</td></tr>
+              <tr class="mode2"><td class="col-note">7 (F♯6)</td><td class="fingering">◐ | ●●● | ●○○○</td><td class="num"><strong>1480.0</strong></td><td><span class="pill n2">n = 2</span></td><td class="num">23.2</td><td class="num"><strong>23.2</strong></td><td class="num"><strong>8.6</strong></td><td>Same $n=2$ mode truncated at hole <code>5</code> ($18.7$); node is $1.4\text{ cm}$ above <code>T</code>.</td></tr>
+              <tr class="mode2"><td class="col-note">8 (G6)</td><td class="fingering">◐ | ●●● | ○○○○</td><td class="num"><strong>1568.0</strong></td><td><span class="pill n2">n = 2</span></td><td class="num">21.9</td><td class="num"><strong>21.9</strong></td><td class="num"><strong>7.9</strong></td><td>Same $L_{\text{eff}} = 21.9\text{ cm}$ as Col 1; only <code>T</code> changes (<code>●</code> to <code>◐</code>), jumping $784.0$ to $1568.0\text{ Hz}$.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LEVEL 2: AP / INTRO COLLEGE PHYSICS                                 -->
+    <!-- =================================================================== -->
+    <section id="level-2" class="level-section">
+      <div class="editorial-grid">
+        <div class="level-header full-span">
+          <h2>Level 2: air inertia from $F = ma$, sine-wave motion, and lattice cutoff</h2>
+        </div>
+
+        <h3 id="s2-1">2.1 Deriving $Z_h$ and $\Delta L_{\text{mouth}}$ from $F = ma$</h3>
+        <p>
+          In Level 1 we stated $Z_h = (a/b)^2 t_e$ by analogy. This follows directly from Newton's second law and volume-flow conservation. Take a cylindrical plug of air of length $\ell$ and cross-sectional area $S$. Its mass is $m = \rho_0 S \ell$, and a pressure difference $\Delta p$ across its ends pushes it with force $F = \Delta p \cdot S$. Plugging into $F = m \frac{\Delta u}{\Delta t}$:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$\Delta p \cdot S = (\rho_0 S \ell)\,\frac{\Delta u}{\Delta t}$$</div>
+            <span class="eq-num">(5)</span>
+          </div>
+        </div>
+
+        <p>
+          If you cancelled $S$ from both sides, you might think a narrow hole is no harder to accelerate air through than a wide bore. What stays conserved when air moves from a wide bore into a narrow side hole is volume flow rate $U = S u$ (cubic meters of air per second, like electric current $I$ at a wire junction), not air speed $u$. Squeezing the same volume flow $U$ through a smaller area $S_h$ forces the air speed $u = U / S$ to jump by the area ratio $S_{\text{bore}} / S_h = (a/b)^2$. Substituting $u = U / S$ into equation (5) gives:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$\Delta p = \underbrace{\left(\frac{\rho_0 \ell}{S}\right)}_{M}\,\frac{\Delta U}{\Delta t}$$</div>
+            <span class="eq-num">(6)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$\rho_0 \approx 1.20\text{ kg/m}^3$ = density of room-temperature air.</li>
+              <li>$S$ = cross-sectional area of the tube or hole ($\text{m}^2$).</li>
+              <li>$\ell$ = length of the moving air plug ($\text{m}$).</li>
+              <li>$u$ = air speed ($\text{m/s}$).</li>
+              <li>$U = S u$ = volume flow rate ($\text{m}^3/\text{s}$).</li>
+              <li>$M = \rho_0 \ell / S$ = acoustic inertance ($\text{kg/m}^4$), the mechanical analog of electrical inductance $L$ in $\Delta V = L \frac{\Delta I}{\Delta t}$.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          For a side hole of radius $b$ in a wall of thickness $t$, air sloshes just past both the inner and outer rims of the hole, adding roughly $0.8\,b$ inside and $0.7\,b$ outside for an effective plug length $t_e \approx t + 1.5\,b$. To find the length $Z_h$ of main pipe (area $S_{\text{bore}} = \pi a^2$) that has the same inertance $M$ as that side hole (area $S_h = \pi b^2$), set their inertances equal:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$\frac{\rho_0 Z_h}{S_{\text{bore}}} = \frac{\rho_0 t_e}{S_h} \;\Longrightarrow\; Z_h = \frac{S_{\text{bore}}}{S_h}\,t_e = \left(\frac{a}{b}\right)^2 t_e$$</div>
+            <span class="eq-num">(7)</span>
+          </div>
+        </div>
+
+        <div class="worked">
+          <div class="worked-title">Why the recorder's open window gives $\Delta L_{\text{mouth}} \approx 3.0\text{ cm}$</div>
+          <p>
+            The same area-ratio formula explains the recorder's top window. Even though the window sits at $x = 0$, its cutout is a small rectangle ($\sim 0.4\text{ cm} \times 1.0\text{ cm} \Rightarrow S_{\text{win}} \approx 0.40\text{ cm}^2$), almost $4\times$ smaller than the bore ($S_{\text{bore}} = \pi (0.70)^2 = 1.54\text{ cm}^2$). With effective window plug depth $t_{e,\text{win}} \approx 0.78\text{ cm}$:
+          </p>
+          $$\Delta L_{\text{mouth}} \approx \frac{S_{\text{bore}}}{S_{\text{win}}}\,t_{e,\text{win}} = \frac{1.54}{0.40} \times 0.78\text{ cm} \approx \mathbf{3.0\text{ cm}}$$
+          <p>That is why $\Delta L_{\text{mouth}}$ is $7\times$ larger than $\Delta L_{\text{end}} = 0.43\text{ cm}$: at the open bottom end, $S_{\text{exit}} = S_{\text{bore}}$, so there is no bottleneck.</p>
+        </div>
+
+        <h3 id="s2-2">2.2 Parallel inertances and Column 4 cross-fingering</h3>
+        <p>
+          At an open tone hole, the pressure difference $\Delta p$ between the bore and the room pushes air along two parallel paths: $U_{\text{hole}}$ out through the hole (inertance $M_h$) and $U_{\text{down}}$ down the remaining bore (inertance $M_d$). Total volume flow splits as $U = U_{\text{hole}} + U_{\text{down}}$, so its rate of change splits the same way:
+        </p>
+        <p>
+          $$\frac{\Delta U}{\Delta t} = \frac{\Delta U_{\text{hole}}}{\Delta t} + \frac{\Delta U_{\text{down}}}{\Delta t} = \frac{\Delta p}{M_h} + \frac{\Delta p}{M_d} = \Delta p\left(\frac{1}{M_h} + \frac{1}{M_d}\right)$$
+        </p>
+        <p>
+          Comparing this with $\Delta p = M_{\text{eq}}\,\frac{\Delta U}{\Delta t}$ gives the parallel-inertance rule. Since every branch shares the common factor $\rho_0 / S_{\text{bore}}$, that factor cancels out and leaves the Level 1 leakage formula:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$\frac{1}{M_{\text{eq}}} = \frac{1}{M_h} + \frac{1}{M_d} \;\Longrightarrow\; \frac{1}{\Delta L_{\text{hole}}} = \frac{1}{Z_h} + \frac{1}{l_d} \;\Longrightarrow\; \Delta L_{\text{hole}} = \frac{Z_h \, l_d}{Z_h + l_d}$$</div>
+            <span class="eq-num">(8)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$M_{\text{eq}}$ = combined equivalent inertance of the two parallel paths ($\text{kg/m}^4$).</li>
+              <li>$M_h = \rho_0 Z_h / S_{\text{bore}}$ = inertance of the side hole ($\text{kg/m}^4$).</li>
+              <li>$M_d = \rho_0 l_d / S_{\text{bore}}$ = inertance of the downstream bore segment of length $l_d$ ($\text{kg/m}^4$).</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          Check the two limits of equation (8): a very wide hole ($b \approx a$, so $Z_h \to 0$) gives $\Delta L_{\text{hole}} \to 0$, cleanly cutting the pipe off at the hole; a tiny pinhole ($b \ll a$, so $Z_h \gg l_d$) gives $\Delta L_{\text{hole}} \to l_d$, so the standing wave ignores the hole and runs all the way to the next open exit. Real finger holes sit between those two extremes, which is why closing a downstream hole (increasing $l_d$) noticeably flattens the note.
+        </p>
+
+        <div class="worked">
+          <div class="worked-title">Worked calculation: Column 4 (C6) cross-fingering</div>
+          <p>Take hole <code>1</code> at $x = 11.4\text{ cm}$ with $Z_h = 2.70\text{ cm}$:</p>
+          <ul>
+            <li>When hole <code>2</code> ($12.8\text{ cm}$) is open, the distance to the next open exit is small ($l_d \approx 2.6\text{ cm}$ including hole <code>2</code>'s leakage), so $\Delta L_{\text{hole}} = \frac{2.70 \times 2.6}{2.70 + 2.6} = \mathbf{1.32\text{ cm}} \Rightarrow L_{\text{eff}} = 3.0 + 11.4 + 1.32 = 15.72\text{ cm} \Rightarrow f_1 = \mathbf{1091\text{ Hz}}$ (~C♯6).</li>
+            <li>When hole <code>2</code> is closed (Column 4), air must travel past closed hole <code>2</code> to open hole <code>3</code> ($14.9\text{ cm}$), increasing $l_d$ to $\sim 6.5\text{ cm}$. Then $\Delta L_{\text{hole}} = \frac{2.70 \times 6.5}{2.70 + 6.5} = \mathbf{1.91\text{ cm}} \Rightarrow L_{\text{eff}} = 3.0 + 11.4 + 1.91 \approx 16.3\text{ cm} \Rightarrow f_1 \approx \mathbf{1050\text{ Hz}}$ (C6).</li>
+          </ul>
+        </div>
+
+        <h3 id="s2-3">2.3 Pressure vs. air velocity inside the standing wave</h3>
+        <p>
+          Measure acoustic position $x' = x + \Delta L_{\text{mouth}}$ from the effective mouth node ($x' = 0$) to the effective bottom node ($x' = L_{\text{eff}}$). Just like a pendulum swapping between maximum speed at the bottom and zero speed at the turning points, a standing sound wave swaps between air motion and air compression. Air rushes inward from both open ends (peak speed, normal room pressure), collides at the middle and momentarily stops (zero speed, peak pressure), then rebounds outward. Because speed and pressure peak a quarter-cycle ($90^\circ$) apart in both space and time, one follows $\sin$ where the other follows $\cos$:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$p_n(x', t) = p_{\max} \sin\!\left(\frac{n\pi x'}{L_{\text{eff}}}\right)\cos(2\pi f_n t), \qquad u_n(x', t) = u_{\max} \cos\!\left(\frac{n\pi x'}{L_{\text{eff}}}\right)\sin(2\pi f_n t)$$</div>
+            <span class="eq-num">(9)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$x' = x + \Delta L_{\text{mouth}}$ = acoustic distance from the effective mouth pressure node ($0 \le x' \le L_{\text{eff}}$), in $\text{cm}$.</li>
+              <li>$p_{\max}$ = peak excess pressure of the standing wave ($\text{Pa}$).</li>
+              <li>$u_{\max}$ = peak air speed of the standing wave ($\text{m/s}$), related to peak pressure by $p_{\max} = \rho_0 c\, u_{\max}$.</li>
+              <li>$t$ = time ($\text{s}$).</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="margin-note span-2">
+          <span class="margin-note-title">How fast does the air move?</span>
+          Even a loud $100\text{ Pa}$ standing wave inside a recorder corresponds to a peak air speed of only $u_{\max} = 100 / (1.20 \times 343) \approx 0.24\text{ m/s}$, slower than walking pace.
+        </aside>
+
+        <p>
+          The phase difference between $\sin$ and $\cos$ determines how each position behaves:
+        </p>
+        <ul>
+          <li>At the open ends ($x' = 0, L_{\text{eff}}$), $\sin = 0$ (zero pressure) and $|\cos| = 1$ (maximum air movement in and out).</li>
+          <li>At the acoustic midpoint ($x' = L_{\text{eff}}/2$):
+            <ul>
+              <li>For $n=1$, $\sin(\pi/2) = 1$ and $\cos(\pi/2) = 0$. Air converges from both ends, stops, and builds maximum pressure. Opening a slit there vents that pressure.</li>
+              <li>For $n=2$, $\sin(\pi) = 0$ and $\cos(\pi) = -1$. Air moves back and forth horizontally at room pressure, so a side slit has no pressure difference pushing air out.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3 id="s2-4">2.4 Open-hole lattice cutoff frequency ($f_c$)</h3>
+        <p>
+          When several holes in a row are open (like holes <code>4–7</code> in Column 1), each repeating cell of the pipe (one hole spacing $2s$ of the main bore plus one open side hole) behaves like a mass-on-a-spring oscillator. The compressible air inside the bore segment of volume $V = 2s \cdot \pi a^2$ acts as the spring, with acoustic stiffness $K = \rho_0 c^2 / V$ (pressure rise per unit volume compressed). The moving air plug inside the open side hole acts as the mass, with inertance $M_h = \rho_0 t_e / (\pi b^2)$.
+        </p>
+        <p>
+          Just like a mechanical mass-spring system with natural frequency $f_0 = \frac{1}{2\pi}\sqrt{k/m}$, each open-hole cell has a natural cutoff frequency $f_c = \frac{1}{2\pi}\sqrt{K / M_h}$ (Benade's lattice cutoff):
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$f_c = \frac{1}{2\pi}\sqrt{\frac{K}{M_h}} = \frac{1}{2\pi}\sqrt{\frac{\rho_0 c^2 / (2s\,\pi a^2)}{\rho_0 t_e / (\pi b^2)}} = \frac{c}{2\pi}\frac{b}{a}\sqrt{\frac{1}{2 s \, t_e}}$$</div>
+            <span class="eq-num">(10)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$K = \rho_0 c^2 / V$ = acoustic stiffness of one bore cell of volume $V = 2s\,\pi a^2$ ($\text{Pa}/\text{m}^3$).</li>
+              <li>$M_h = \rho_0 t_e / (\pi b^2)$ = acoustic inertance of one open side hole ($\text{kg/m}^4$).</li>
+              <li>$f_c$ = cutoff frequency separating reflected low frequencies from escaping high frequencies ($\text{Hz}$).</li>
+              <li>$2s$ = center-to-center spacing between adjacent open holes ($s$ = half-spacing, $\text{cm}$).</li>
+              <li>$a, b, t_e, c$ = bore radius, hole radius, effective hole depth, and speed of sound (defined in Level 1).</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          Below $f_c$, the air plug in the open hole accelerates easily in sync with the wave, venting pressure and reflecting the wave back up the bore. Above $f_c$, the pressure reverses too rapidly for the hole's inertia to keep up, so the open holes no longer block the wave and high-frequency sound travels down the bore to radiate out the end.
+        </p>
+
+        <div class="worked">
+          <div class="worked-title">Worked example: recorder cutoff frequency</div>
+          <p>With $c = 34{,}300\text{ cm/s}$, $a = 0.70\text{ cm}$, $b = 0.35\text{ cm}$, $t_e = 0.675\text{ cm}$, and $2s = 2.5\text{ cm}$ ($s = 1.25\text{ cm}$):</p>
+          $$f_c \approx \frac{34{,}300}{2\pi}\left(\frac{0.35}{0.70}\right)\sqrt{\frac{1}{2(1.25)(0.675)}} \approx \mathbf{2100\text{ Hz}}$$
+          <p>Waves below $2100\text{ Hz}$ reflect at the first open hole (setting pitch); waves above $2100\text{ Hz}$ travel past the open holes and radiate from the bottom (shaping brightness/timbre).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LEVEL 3: COLLEGE PHYSICS / ACOUSTICS                                -->
+    <!-- =================================================================== -->
+    <section id="level-3" class="level-section">
+      <div class="editorial-grid">
+        <div class="level-header full-span">
+          <h2>Level 3: 1D wave PDE, complex impedance, and conical bores</h2>
+        </div>
+
+        <h3 id="s3-1">3.1 Deriving the 1D acoustic wave equation</h3>
+        <p>
+          For small-amplitude sound waves in a narrow rigid pipe of cross-sectional area $S$, two first-order conservation laws govern excess pressure $p(x,t)$ and longitudinal air velocity $u(x,t)$:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$\underbrace{\rho_0 \frac{\partial u}{\partial t} = -\frac{\partial p}{\partial x}}_{\text{Newton's 2nd law (Euler)}} \qquad \text{and} \qquad \underbrace{\frac{\partial p}{\partial t} = -\rho_0 c^2 \frac{\partial u}{\partial x}}_{\text{mass conservation + adiabatic gas law}}$$</div>
+            <span class="eq-num">(11)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$\rho_0 \approx 1.20\text{ kg/m}^3$ = equilibrium air density.</li>
+              <li>$u(x,t)$ = longitudinal air velocity ($\text{m/s}$).</li>
+              <li>$p(x,t)$ = excess pressure ($\text{Pa}$).</li>
+              <li>$\partial / \partial t$ and $\partial / \partial x$ = partial derivatives with respect to time $t$ and position $x$.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          Differentiating the second equation with respect to $t$, the first with respect to $x$, and eliminating $u$ yields the 1D acoustic wave equation:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$\frac{\partial^2 p}{\partial t^2} = c^2 \frac{\partial^2 p}{\partial x^2}$$</div>
+            <span class="eq-num">(12)</span>
+          </div>
+        </div>
+
+        <p>
+          For a single-frequency oscillation, write $p(x,t) = \operatorname{Re}\!\left[p(x)\,e^{i\omega t}\right]$ (so every $\partial / \partial t$ becomes multiplication by $i\omega$). Substituting this into equation (12) gives $\frac{d^2 p}{dx^2} + k^2 p = 0$, whose general solution is a forward-traveling wave plus a backward-traveling wave. Plugging $p(x)$ back into Euler's equation $i\omega \rho_0 u = -dp/dx$ gives the matching air velocity:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$p(x) = A e^{-ikx} + B e^{+ikx}, \qquad u(x) = \frac{1}{\rho_0 c}\left(A e^{-ikx} - B e^{+ikx}\right)$$</div>
+            <span class="eq-num">(13)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$i = \sqrt{-1}$ = imaginary unit.</li>
+              <li>$\omega = 2\pi f$ = angular frequency ($\text{rad/s}$).</li>
+              <li>$k = \omega / c = 2\pi / \lambda$ = wavenumber ($\text{rad/m}$).</li>
+              <li>$A, B$ = complex pressure amplitudes of the right-going ($e^{-ikx}$) and left-going ($e^{+ikx}$) waves ($\text{Pa}$).</li>
+              <li>The minus sign in $u(x)$ reflects direction: a positive pressure pulse moving to the right pushes air to the right, while one moving to the left pushes air to the left.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 id="s3-2">3.2 Complex acoustic impedance $Z(\omega)$ and why reeds and air jets pick opposite modes</h3>
+        <p>
+          Define complex acoustic impedance as the ratio of pressure to volume velocity, $Z(\omega) = p / U$, where $U = S u$ (the exact analog of electrical impedance $V / I$). For a cylindrical pipe of area $S$ open at $x = L_{\text{eff}}$, the boundary condition $p(L_{\text{eff}}) = 0$ forces $B = -A e^{-2ik L_{\text{eff}}}$. Evaluating $p(0) / U(0)$ at the input end $x = 0$ gives the input impedance:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$Z = \frac{p}{U}, \qquad Z_0 = \frac{\rho_0 c}{S}, \qquad Z_{\text{in, open}}(\omega) = \frac{p(0)}{S u(0)} = Z_0 \frac{1 - e^{-2ikL_{\text{eff}}}}{1 + e^{-2ikL_{\text{eff}}}} = i Z_0 \tan(k L_{\text{eff}})$$</div>
+            <span class="eq-num">(14)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$U = S u$ = volume velocity ($\text{m}^3/\text{s}$).</li>
+              <li>$Z = p / U$ = complex acoustic impedance ($\text{Pa}\cdot\text{s}/\text{m}^3$).</li>
+              <li>$Z_0 = \rho_0 c / S$ = characteristic wave impedance of a pipe of cross-sectional area $S = \pi a^2$.</li>
+              <li>$Z_{\text{in, open}}(\omega)$ = input impedance looking into a lossless open-ended cylinder of effective length $L_{\text{eff}}$.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          The player supplies steady (DC) breath pressure, and the mouthpiece converts that steady flow into oscillating (AC) sound. How it does so determines whether the instrument plays at impedance minima or impedance maxima:
+        </p>
+        <ul>
+          <li>An open-open pipe (flute, recorder) is driven by an air jet at an open window where pressure stays near zero. The jet deflects across the edge most strongly when acoustic flow $U$ is large for a small pressure $p$, which occurs at impedance minima ($Z_{\text{in}} = 0 \implies \tan(k L_{\text{eff}}) = 0 \implies k L_{\text{eff}} = n\pi \implies f_n = \frac{n c}{2 L_{\text{eff}}}$, giving all integer harmonics $n = 1, 2, 3, \dots$).</li>
+          <li>A single-reed instrument (clarinet, saxophone) is nearly closed at the mouthpiece, because the narrow reed gap is much smaller than the bore. As mouth-to-mouthpiece pressure difference rises, flow first increases (positive resistance, producing only breathy air noise) and then drops as pressure bends the reed shut (negative AC resistance). On that downward-sloping operating region, a positive pressure pulse returning from the bore reduces the pressure difference across the reed, opens the gap slightly, and lets in extra air that amplifies the wave. Because the reed needs large pressure swings $p$ for small flow $U$ to control its motion, it locks onto impedance maxima ($|Z_{\text{in}}| \to \infty$).</li>
+        </ul>
+
+        <aside class="margin-note span-2">
+          <span class="margin-note-title">Why clarinets play lower than saxophones</span>
+          A clarinet ($\sim 67\text{ cm}$) is slightly shorter than a soprano saxophone ($\sim 70\text{ cm}$), yet plays lower because a closed cylinder's fundamental wavelength is $4L$ instead of $2L$. The trade-off is overblowing a 12th ($3f_1$) rather than an octave ($2f_1$).
+        </aside>
+
+        <p>
+          In a cylindrical clarinet bore, the maxima of $|Z_{\text{in, open}}(\omega)| = Z_0 |\tan(k L_{\text{eff}})|$ occur where $\cos(k L_{\text{eff}}) = 0$, giving $k L_{\text{eff}} = \frac{2m-1}{2}\pi$ and $f_m = \frac{(2m-1)c}{4 L_{\text{eff}}}$ (odd harmonics $1, 3, 5, \dots$ only). Overblowing jumps from $f_1$ to $3f_1$, a musical twelfth rather than an octave.
+        </p>
+
+        <h3 id="s3-3">3.3 Lumped-element impedance of tone holes and register holes</h3>
+        <p>
+          In complex impedance form, an open side hole acts as a shunt inductor ($i\omega M_h$) to the room, while a closed hole traps an air pocket of volume $V_h = \pi b^2 t$ under the finger or pad that compresses like a spring, acting as a shunt acoustic capacitor (compliance $C_h$):
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$Z_{\text{open}}(\omega) = i \omega M_h = i Z_0 (k Z_h), \qquad Z_{\text{closed}}(\omega) = \frac{1}{i \omega C_h}, \qquad C_h = \frac{V_h}{\rho_0 c^2} = \frac{\pi b^2 t}{\rho_0 c^2}$$</div>
+            <span class="eq-num">(15)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$M_h = \rho_0 t_e / (\pi b^2)$ = open-hole inertance ($\text{kg/m}^4$).</li>
+              <li>$Z_h = (a/b)^2 t_e$ = equivalent pipe length of the open hole ($\text{m}$).</li>
+              <li>$C_h = V_h / (\rho_0 c^2)$ = acoustic compliance of the air cavity of volume $V_h = \pi b^2 t$ under a closed hole ($\text{m}^3/\text{Pa}$).</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          Putting $Z_{\text{open}} = i Z_0 (k Z_h)$ in parallel with the downstream bore $Z_{\text{down}} = i Z_0 \tan(k l_d) \approx i Z_0 (k l_d)$ recovers the Level 1 leakage formula $\Delta L_{\text{hole}} = \frac{Z_h l_d}{Z_h + l_d}$ in the low-frequency limit ($k l_d \ll 1$). Meanwhile, a row of closed holes adds distributed compliance $C_h$ along the bore, lowering the effective wave speed $c_{\text{eff}} &lt; c$ and slightly flattening the pitch.
+        </p>
+        <p>
+          Because $|Z_{\text{open}}(\omega)| = \omega M_h$ grows linearly with frequency, an open hole behaves like a short circuit at low frequencies (reflecting the wave near the hole) but becomes harder to accelerate air through at high frequencies (required acceleration scales with $\omega^2$). Three practical effects follow:
+        </p>
+        <ul>
+          <li>Cross-fingerings are frequency dependent: higher harmonics leak farther past the open hole, so upper resonances drift flat relative to strict integer multiples. With weaker resonance support for upper harmonics, cross-fingered notes sound quieter and darker.</li>
+          <li>An array of open holes acts as a high-pass filter. Above the lattice cutoff frequency $f_c$ (about $800\text{ Hz}$ on a tenor saxophone, $1300\text{ Hz}$ on a soprano saxophone, and $2100\text{ Hz}$ on a soprano recorder), waves propagate past the open holes instead of reflecting, and harmonics in the impedance spectrum become irregular.</li>
+          <li>A register (octave) hole does not need to sit on the exact $n=2$ pressure node for every note. Because the vent is small (large $M_h$), its impedance $i\omega M_h$ is high enough at $2f_1$ that it barely disturbs the second mode, while at $f_1$ it leaks enough pressure to weaken and detune the first impedance peak so the second peak takes control. That is why a saxophone covers its entire second register (written D5 to F♯6) with just two register holes, switched automatically by the left ring finger.</li>
+        </ul>
+
+        <h3 id="s3-4">3.4 Conical bores: why saxophones and oboes overblow at the octave</h3>
+        <p>
+          A saxophone or oboe is closed at the reed just like a clarinet, yet it produces all harmonics ($f_n = n c / 2L$) and overblows at the octave ($2f_1$). The reason is that its bore is conical rather than cylindrical. In a cone, the cross-sectional area grows with distance $r$ from the apex as $S(r) \propto r^2$. As a sound wave travels toward the bell, its energy spreads over a larger cross-section, so its pressure amplitude decays as $1/r$. Conservation of mass and momentum in spherical coordinates replace the 1D planar wave equation with the spherical wave equation:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$\frac{\partial^2 (r p)}{\partial t^2} = c^2 \frac{\partial^2 (r p)}{\partial r^2} \quad \Longrightarrow \quad p(r, t) = \frac{A e^{-ikr} + B e^{+ikr}}{r}\,e^{i\omega t}$$</div>
+            <span class="eq-num">(16)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$r$ = radial distance measured from the cone's virtual apex (where the cone walls would meet if extended past the mouthpiece), in $\text{cm}$.</li>
+              <li>$r p(r,t)$ obeys the exact same 1D wave equation as pressure in a cylinder, so $p$ itself picks up a $1/r$ factor.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          For a complete cone closed at $r = 0$ and open at the bell $r = L$, pressure must stay finite at the apex ($r \to 0$) and vanish at the open bell ($p(L) = 0$). Taking the sine combination $p_n(r) = C \frac{\sin(k_n r)}{r}$ satisfies both conditions whenever $k_n L = n\pi$:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$p_n(r, t) = C \frac{\sin(k_n r)}{r}\cos(\omega_n t), \qquad \lim_{r \to 0} \frac{\sin(k_n r)}{r} = k_n, \qquad f_n = \frac{n c}{2 L} \;\; (n = 1, 2, 3, \dots)$$</div>
+            <span class="eq-num">(17)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$C$ = amplitude constant ($\text{Pa}\cdot\text{m}$).</li>
+              <li>$L$ = total length of the complete cone from virtual apex ($r = 0$) to open bell ($r = L$).</li>
+              <li>$k_n = n\pi / L$ = wavenumber of the $n$-th mode, matching the full integer harmonic series of an open-open cylinder.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          Unlike a cylindrical sine wave, $\sin(kr)/r$ does not go to zero at $r = 0$; it reaches its global maximum $k$ right at the closed apex, forming a pressure antinode for the reed while still hitting zero at $r = L$ at every integer multiple of $\pi$. Because $r = 0$ is the virtual apex behind the reed, the $n = 2$ pressure node at $r = L/2$ lies at physical distance $L/2 - r_1$ from the mouthpiece (where $r_1$ is the missing tip length). That shift pulls the pressure node far toward the top of the bore, which is why a saxophone's upper octave vent sits on the neck just below the cork.
+        </p>
+
+        <h3 id="s3-5">3.5 Truncated cones, mouthpiece compliance, and the saxophone bell</h3>
+        <p>
+          A real saxophone cannot taper to a mathematical point; the cone is truncated at radius $a_1$ (distance $r_1$ from the virtual apex) to fit a mouthpiece. Left uncompensated, truncating a cone makes the bore behave partly like a cylinder, stretching the spacing between impedance peaks so the second register plays sharper than an octave.
+        </p>
+        <p>
+          The mouthpiece cavity and the passive flexibility of the reed solve this. When pressure in the mouthpiece rises, the reed flexes slightly outward, effectively increasing the cavity volume (a mechanical compliance $C_{\text{reed}}$ in parallel with the mouthpiece air volume $V_{\text{mp}}$). Makers size the mouthpiece so that its acoustic compliance plus the reed's compliance matches the air volume of the missing cone tip:
+        </p>
+
+        <div class="eq-group">
+          <div class="eq-box">
+            <div class="eq-math">$$V_{\text{missing}} = \frac{1}{3}\,\pi a_1^2 r_1 \approx V_{\text{mp}} + \rho_0 c^2 C_{\text{reed}}$$</div>
+            <span class="eq-num">(18)</span>
+          </div>
+          <div class="vars">
+            <span class="vars-label">Where:</span>
+            <ul>
+              <li>$a_1$ = inner bore radius at the narrow (mouthpiece) end of the truncated cone ($\text{cm}$).</li>
+              <li>$r_1$ = distance from the virtual apex to that truncation point ($\text{cm}$).</li>
+              <li>$V_{\text{missing}} = \frac{1}{3}\pi a_1^2 r_1$ = volume of the missing cone tip ($\text{cm}^3$).</li>
+              <li>$V_{\text{mp}}$ = internal air volume of the mouthpiece cavity ($\text{cm}^3$).</li>
+              <li>$C_{\text{reed}}$ = passive mechanical compliance of the reed ($\text{m}^3/\text{Pa}$). Softer reeds have larger $C_{\text{reed}}$, which lowers high notes more than low notes and narrows octaves.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          At the opposite end, the flared bell acts as a second high-pass filter for the lowest notes (when all tone holes are closed). Low-frequency wavelengths are much larger than the bell diameter, so they reflect back into the bore to sustain standing waves. High-frequency waves above the bell cutoff (around $1.8\text{ kHz}$ on a tenor saxophone and $2.6\text{ kHz}$ on a soprano) radiate efficiently out into the room instead of reflecting, giving the lowest notes a cutoff profile similar to notes with open tone holes. Because the wide conical bore also matches low-frequency impedance to the room more effectively than a narrow cylinder, a saxophone's first resonance is relatively weak, which is why playing the lowest notes softly requires precise embouchure control while playing them loudly (where nonlinear reed clipping feeds energy into stronger upper harmonics) speaks more easily.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var bar = document.getElementById("progress-bar");
+      var links = Array.prototype.slice.call(document.querySelectorAll(".nav-links a[data-section]"));
+      var sections = links
+        .map(function (a) { return document.getElementById(a.getAttribute("data-section")); })
+        .filter(Boolean);
+
+      function updateProgress() {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - doc.clientHeight;
+        var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct.toFixed(1) + "%";
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      window.addEventListener("resize", updateProgress, { passive: true });
+      updateProgress();
+
+      if ("IntersectionObserver" in window && sections.length) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              links.forEach(function (a) {
+                a.setAttribute("aria-current", a.getAttribute("data-section") === entry.target.id ? "true" : "false");
+              });
+            }
+          });
+        }, { rootMargin: "-20% 0px -65% 0px" });
+        sections.forEach(function (s) { io.observe(s); });
+      }
+    })();
+  </script>
+</body>
+</html>
